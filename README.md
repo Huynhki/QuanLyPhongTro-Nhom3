@@ -2,6 +2,43 @@
 
 Ứng dụng web cho Chủ trọ và Người thuê. Backend NestJS 11 (Node 22, PostgreSQL qua `pg`), frontend React 18 + Vite + Ant Design, tiến trình nền (worker) cho nhắc việc và email.
 
+## Chạy demo nhanh (Windows, PowerShell)
+
+Cần có [Node.js 22+](https://nodejs.org) và git. Không cần cài PostgreSQL hay Docker: cơ sở dữ liệu chạy nhúng và tự nạp dữ liệu mẫu ở lần đầu.
+
+```powershell
+git clone https://github.com/Rod-HD/QuanLyPhongTro-Nhom3.git
+cd QuanLyPhongTro-Nhom3
+cd database; npm install; cd ..\backend; npm install; npm run build; cd ..\frontend; npm install; cd ..
+```
+
+Mở 3 cửa sổ PowerShell trong thư mục `QuanLyPhongTro-Nhom3`, để cả 3 chạy:
+
+```powershell
+# Cửa sổ 1 - cơ sở dữ liệu (cổng 5544), chờ dòng "SẴN SÀNG"
+cd database; node dev-db.mjs
+
+# Cửa sổ 2 - API (cổng 3000)
+cd backend; $env:DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:5544/qlpt"; npm start
+
+# Cửa sổ 3 - giao diện (cổng 5173)
+cd frontend; npm run dev
+```
+
+Mở http://localhost:5173 và đăng nhập:
+
+| Vai trò | Tên đăng nhập | Mật khẩu |
+|---|---|---|
+| Chủ trọ | `chutro` | `Demo@1234` |
+| Người thuê | `nguoithue` | `Demo@1234` |
+
+- Lấy bản mới: `git pull`, rồi chạy lại `npm install` ở thư mục có thay đổi và `npm run build` trong `backend`.
+- Đưa dữ liệu về như ban đầu: dừng cửa sổ 1, chạy `node dev-db.mjs --reset`.
+- Báo lỗi cổng đã dùng: tắt chương trình đang chiếm cổng 5544, 3000 hoặc 5173.
+- Mật khẩu ở trên chỉ dùng cho demo trên máy cá nhân.
+
+Chi tiết cài đặt, kiểm thử, Docker và worker ở các mục bên dưới.
+
 Lưu ý: `database/schema.sql`, `seed.sql`, `roles.sql` được **dựng lại từ từ điển dữ liệu**, không phải bản gốc của nhóm.
 
 ## Cấu trúc
