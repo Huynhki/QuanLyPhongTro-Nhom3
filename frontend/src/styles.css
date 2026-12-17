@@ -1,0 +1,15 @@
+:root { --c-bg:#F7F8FD; }
+body { margin:0; background:var(--c-bg); font-family:'Be Vietnam Pro',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+:focus-visible { outline:3px solid var(--c-accent,#B45309); outline-offset:2px; border-radius:6px; }
+.skip-link { position:absolute; left:-999px; top:8px; background:#fff; padding:8px 12px; z-index:2000; border-radius:8px; }
+.skip-link:focus { left:8px; }
+.page-card { background:var(--c-surface,#fff); border:1px solid var(--c-border,#E2E8EE); border-radius:12px; padding:20px; }
+.tenant-bottom { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--c-surface,#fff); border-top:1px solid var(--c-border,#E2E8EE); z-index:100; padding-bottom:env(safe-area-inset-bottom); }
+.tenant-bottom a { flex:1; text-align:center; padding:8px 2px; font-size:11px; color:var(--c-text-muted,#475569); text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-weight:500; }
+.tenant-bottom a .anticon { font-size:20px; }
+.tenant-bottom a.active { color:var(--c-primary,#0F766E); font-weight:700; }
+.login-wrap { min-height:100vh; display:grid; grid-template-columns:1.1fr 1fr; }
+.login-art { background:linear-gradient(160deg,var(--c-sider-bg,#0B2F2C),var(--c-primary,#0F766E)); color:#fff; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:48px; gap:24px; }
+.login-form { display:flex; align-items:center; justify-content:center; padding:32px; background:var(--c-surface,#fff); }
+@media (max-width:991px){ .login-wrap{grid-template-columns:1fr;} .login-art{padding:24px; display:none;} .login-mobile-brand{display:inline-block !important; margin-bottom:16px;} }
+.login-mobile-brand { display:none; }

@@ -1,0 +1,9 @@
+node_modules/
+.pgdata/
+dist/
+dist_be3/
+storage/
+.vite/
+*.log
+*.tsbuildinfo
+.env

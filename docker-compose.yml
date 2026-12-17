@@ -1,0 +1,40 @@
+# CHƯA CHẠY THỬ: máy phát triển không có Docker. Điền .env cạnh file này trước khi `docker compose up --build`.
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: qlpt, POSTGRES_USER: postgres, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/roles.sql:/docker-entrypoint-initdb.d/02-roles.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/03-seed.sql:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d qlpt"], interval: 5s, retries: 10 }
+  backend:
+    build: ./backend
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: "postgres://postgres:${DB_PASSWORD}@db:5432/qlpt"
+      SESSION_SECRET: "${SESSION_SECRET}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-http://localhost:8080}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      TRUST_PROXY: "true"
+      FILE_DIR: /data/files
+    volumes: [ "files:/data/files" ]
+  worker:
+    build: ./backend
+    command: ["node", "dist/worker.js"]
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: "postgres://postgres:${DB_PASSWORD}@db:5432/qlpt"
+      SESSION_SECRET: "${SESSION_SECRET}"
+      EMAIL_ENABLED: "${EMAIL_ENABLED:-false}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASS: "${SMTP_PASS:-}"
+      SMTP_FROM: "${SMTP_FROM:-}"
+  frontend:
+    build: ./frontend
+    depends_on: [ backend ]
+    ports: [ "8080:80" ]
+volumes: { pgdata: {}, files: {} }
