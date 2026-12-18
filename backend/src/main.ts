@@ -1,5 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -19,6 +21,13 @@ export async function createApp() {
     reqCtx.run({ requestId }, next);
   });
   app.use(cookieParser());
+  // Triển khai một cổng (Render...): PUBLIC_DIR = thư mục build của frontend; phục vụ SPA, mọi đường dẫn ngoài /api trả index.html
+  const pub = process.env.PUBLIC_DIR ? resolve(process.env.PUBLIC_DIR) : '';
+  if (pub && existsSync(join(pub, 'index.html'))) {
+    const express = require('express');
+    http.use(express.static(pub, { index: false, maxAge: '1h' }));
+    http.use((req: any, res: any, next: any) => (req.method === 'GET' && !req.path.startsWith('/api/') ? res.sendFile(join(pub, 'index.html')) : next()));
+  }
   app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true, exceptionFactory: es => {
     const flat = (l: any[], p = ''): any[] => l.flatMap(e => [...Object.values(e.constraints ?? {}).slice(0, 1).map(message => ({ field: p + e.property, message })), ...flat(e.children ?? [], p + e.property + '.')]);
