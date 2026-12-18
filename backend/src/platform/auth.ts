@@ -18,7 +18,10 @@ export const csrfFor = (token: string) => createHmac('sha256', SECRET).update(to
 export const roleOut = (r: string): 'OWNER' | 'TENANT' => (r === 'chu_tro' ? 'OWNER' : 'TENANT');
 
 export function allowedOrigins(): string[] {
-  return (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://localhost:3000').split(',').map(s => s.trim()).filter(Boolean);
+  const list = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://localhost:3000').split(',').map(s => s.trim()).filter(Boolean);
+  // Render tự đặt RENDER_EXTERNAL_URL = địa chỉ https của service (giao diện và API chung một địa chỉ)
+  if (process.env.RENDER_EXTERNAL_URL) list.push(process.env.RENDER_EXTERNAL_URL.replace(/\/$/, ''));
+  return list;
 }
 
 @Injectable()
