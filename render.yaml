@@ -1,0 +1,16 @@
+# Render Blueprint: một web service (API + giao diện chung một địa chỉ) chạy từ Dockerfile ở gốc repo.
+# Khi tạo, Render hỏi DATABASE_URL: dán chuỗi kết nối Neon. Origin được phép lấy tự động từ RENDER_EXTERNAL_URL.
+services:
+  - type: web
+    name: qlpt-nhom3
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DB_POOL_MAX
+        value: "5"

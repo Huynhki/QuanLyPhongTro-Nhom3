@@ -97,6 +97,41 @@ docker compose logs -f backend
 
 Mở `http://localhost:8080`. Compose có thêm dịch vụ `worker` (cùng image backend, `node dist/worker.js`, email tắt trừ khi `EMAIL_ENABLED=true`). Hạn chế đã biết: chỉ HTTP (chưa TLS), API nối bằng user `postgres`, và nạp cả seed (tài khoản demo). Chi tiết trong tài liệu triển khai `Trien_khai_va_van_hanh_He_thong_Quan_ly_Phong_tro_Nhom3.docx`.
 
+## Đưa lên mạng: một đường link, ai cũng dùng được
+
+### Cách 1 – Link tạm từ máy mình (Cloudflare Tunnel)
+
+Máy phải bật và chạy suốt; tắt máy là link ngừng, mỗi lần chạy lại ra link mới.
+
+1. Tải `cloudflared-windows-amd64.exe` từ https://github.com/cloudflare/cloudflared/releases, đổi tên thành `cloudflared.exe`.
+2. Chạy CSDL như mục "Chạy demo nhanh" (cửa sổ 1).
+3. Cửa sổ 2 – giao diện bản build: `cd frontend; npm run build; npx vite preview` (cổng 4173).
+4. Cửa sổ 3 – tunnel: `.\cloudflared.exe tunnel --url http://localhost:4173`, chép link `https://....trycloudflare.com` nó in ra.
+5. Cửa sổ 4 – API, thêm link vừa chép vào danh sách Origin:
+
+```powershell
+cd backend
+$env:DATABASE_URL = "postgres://postgres:postgres@127.0.0.1:5544/qlpt"
+$env:ALLOWED_ORIGINS = "http://localhost:4173,https://<LINK_VUA_CHEP>.trycloudflare.com"
+$env:TRUST_PROXY = "true"
+npm start
+```
+
+Gửi link `https://....trycloudflare.com` cho mọi người.
+
+### Cách 2 – Link cố định (Render + Neon, gói miễn phí)
+
+API và giao diện chạy chung một service theo `Dockerfile` và `render.yaml` ở gốc repo. Lần khởi động đầu, `backend/scripts/init-db.mjs` tự nạp `schema.sql` và `seed.sql` nếu CSDL còn trống (không nạp `roles.sql`).
+
+1. **Neon** (https://neon.tech): đăng ký, tạo project (region Singapore), mở "Connect" và chép chuỗi kết nối dạng `postgresql://...neon.tech/neondb?sslmode=require`.
+2. Đẩy mã lên GitHub (phải có `Dockerfile`, `render.yaml`, `.dockerignore` ở gốc repo).
+3. **Render** (https://render.com): đăng nhập bằng GitHub, chọn **New → Blueprint**, chọn repo. Khi được hỏi `DATABASE_URL`, dán chuỗi Neon, rồi bấm **Apply**.
+4. Chờ build xong (khoảng 5–10 phút). Link có dạng `https://qlpt-nhom3.onrender.com` (nếu tên đã bị dùng, Render thêm hậu tố).
+
+Hạn chế của gói miễn phí: service ngủ sau khoảng 15 phút không có truy cập, lần mở sau mất 30–60 giây; tệp tải lên (ảnh phòng...) mất khi service khởi động lại; worker nhắc việc không chạy. Đưa CSDL về ban đầu: xóa và tạo lại database trong Neon, rồi trên Render chọn "Manual Deploy → Restart".
+
+Đã kiểm trên máy (không có Docker): nạp CSDL trống bằng `init-db.mjs`, chạy lần hai thì bỏ qua; API chạy chế độ production với `PUBLIC_DIR` phục vụ giao diện, đăng nhập và Origin hoạt động đúng. Chưa build thử image Docker và chưa chạy thật trên Render/Neon.
+
 ## Tài khoản demo
 
 | Vai trò | Tên đăng nhập | Mật khẩu |
